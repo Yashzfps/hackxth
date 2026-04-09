@@ -1,0 +1,101 @@
+# ============================================================
+# AI-Based Intelligent Traffic Signal Control System
+# Main Configuration File
+# ============================================================
+
+# ── Intersection / Lane Setup ─────────────────────────────
+intersection:
+  num_lanes: 4
+  lane_names: ["North", "South", "East", "West"]
+  # Path to video source for each lane (0 = webcam index, str = file / RTSP URL)
+  lane_sources:
+    - 0                      # Lane 0 – North  (webcam or replace with video path)
+    - "data/lane1.mp4"       # Lane 1 – South
+    - "data/lane2.mp4"       # Lane 2 – East
+    - "data/lane3.mp4"       # Lane 3 – West
+
+# ── Vehicle Detection ─────────────────────────────────────
+detection:
+  model_path: "models/yolov8n.pt"
+  confidence_threshold: 0.45
+  iou_threshold: 0.50
+  device: "cpu"              # "cuda" if GPU available
+  # COCO class IDs to count as vehicles
+  vehicle_classes: [2, 3, 5, 7]   # car, motorcycle, bus, truck
+  ambulance_keywords: ["ambulance"]  # class names containing this string
+  # Region of Interest (ROI) as fraction of frame [x1, y1, x2, y2]
+  roi: [0.0, 0.3, 1.0, 1.0]
+  frame_skip: 2              # process every Nth frame for performance
+
+# ── Lane Analysis ─────────────────────────────────────────
+lane_analysis:
+  max_vehicles_reference: 20     # vehicle count representing 100 % density
+  smoothing_window: 5            # frames to average vehicle counts over
+  density_thresholds:
+    low: 0.2
+    medium: 0.5
+    high: 0.8
+
+# ── Traffic Signal Controller ─────────────────────────────
+signal_controller:
+  min_green_duration: 5          # seconds
+  max_green_duration: 60         # seconds
+  yellow_duration: 3             # seconds
+  default_green_duration: 20     # seconds (used when no RL model)
+  empty_lane_threshold: 2        # vehicles below this → skip / shorten green
+  empty_lane_green_duration: 5   # seconds given to confirmed-empty lane
+  # Weights for priority score (when no ambulance)
+  priority_weights:
+    density: 0.6
+    wait_time: 0.3
+    queue_growth: 0.1
+
+# ── Reinforcement Learning ────────────────────────────────
+reinforcement_learning:
+  algorithm: "dqn"               # "q_learning" | "dqn"
+  state_size: 13                 # see reinforcement_learning.py
+  action_size: 6                 # 4 lane-switch + extend + keep
+  learning_rate: 0.001
+  discount_factor: 0.95
+  epsilon_start: 1.0
+  epsilon_min: 0.05
+  epsilon_decay: 0.995
+  replay_buffer_size: 10000
+  batch_size: 64
+  target_update_freq: 100        # steps between target-network updates
+  training_episodes: 500
+  max_steps_per_episode: 200
+  save_path: "models/trained_rl_model.pkl"
+  log_dir: "data/training_logs"
+
+# ── SUMO Integration ──────────────────────────────────────
+sumo:
+  sumo_binary: "sumo-gui"        # "sumo" for headless
+  config_file: "data/sumo.sumocfg"
+  net_file: "data/sumo_map.net.xml"
+  route_file: "data/sumo_routes.rou.xml"
+  step_length: 1.0               # seconds per simulation step
+  junction_id: "J0"
+  traffic_light_id: "TL0"
+  # Lane IDs in SUMO network (must match sumo_map.net.xml)
+  lane_ids:
+    - "E0_0"   # North approach
+    - "E1_0"   # South approach
+    - "E2_0"   # East approach
+    - "E3_0"   # West approach
+
+# ── Dashboard ─────────────────────────────────────────────
+dashboard:
+  port: 8501
+  update_interval_ms: 500
+  show_bounding_boxes: true
+  frame_width: 320
+  frame_height: 240
+  theme: "dark"
+
+# ── Logging ───────────────────────────────────────────────
+logging:
+  level: "INFO"                  # DEBUG | INFO | WARNING | ERROR
+  log_file: "data/training_logs/traffic_system.log"
+  log_to_console: true
+  log_decisions: true            # log every signal decision

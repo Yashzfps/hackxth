@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+MANIFEST
+.Python
+develop-eggs/
+downloads/
+lib/
+lib64/
+.eggs/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints
+*.ipynb
+
+# ML Models (large binaries — download separately)
+models/yolov8n.pt
+models/trained_rl_model.pkl
+models/scaler.pkl
+
+# Data / videos
+data/sample_video.mp4
+data/*.mp4
+data/*.avi
+
+# SUMO outputs
+*.sumocfg
+*.xml~
+sumo_output/
+
+# Logs
+*.log
+data/training_logs/*.csv
+data/training_logs/*.pkl
+
+# Coverage / test artefacts
+.coverage
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+nosetests.xml
+coverage.xml
+*.cover
+
+# Misc
+*.bak
