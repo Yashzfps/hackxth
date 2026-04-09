@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sumo_routes.rou.xml
+  ===================
+  Sample vehicle routes for the 4-way intersection prototype.
+
+  Vehicle types:
+    car        – standard passenger car
+    bus        – public transit bus
+    truck      – heavy goods vehicle
+    motorcycle – two-wheeler
+    ambulance  – emergency vehicle (highest priority)
+
+  Routes:
+    r_N   – enters from North (edge E0)
+    r_S   – enters from South (edge E1)
+    r_E   – enters from East  (edge E2)
+    r_W   – enters from West  (edge E3)
+
+  Traffic flows generate vehicles at randomised intervals.
+  Ambulances are inserted as individual trips at fixed times.
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+
+  <!-- ── Vehicle Types ─────────────────────────────────────────────── -->
+
+  <vType id="car" accel="2.6" decel="4.5" sigma="0.5"
+         length="5.0" minGap="2.5" maxSpeed="13.89"
+         color="0.8,0.8,0.0" guiShape="passenger"/>
+
+  <vType id="bus" accel="1.2" decel="3.0" sigma="0.4"
+         length="12.0" minGap="3.0" maxSpeed="11.11"
+         color="0.0,0.0,1.0" guiShape="bus"/>
+
+  <vType id="truck" accel="1.0" decel="3.5" sigma="0.4"
+         length="8.0" minGap="3.0" maxSpeed="11.11"
+         color="0.6,0.3,0.0" guiShape="truck"/>
+
+  <vType id="motorcycle" accel="3.5" decel="5.0" sigma="0.5"
+         length="2.5" minGap="1.5" maxSpeed="16.67"
+         color="1.0,0.5,0.0" guiShape="motorcycle"/>
+
+  <vType id="ambulance" accel="3.0" decel="5.0" sigma="0.1"
+         length="6.0" minGap="2.0" maxSpeed="16.67"
+         color="1.0,1.0,1.0" guiShape="emergency"
+         vClass="emergency"/>
+
+  <!-- ── Routes ────────────────────────────────────────────────────── -->
+  <route id="r_N" edges="E0 :J0_E0"/>
+  <route id="r_S" edges="E1 :J0_E1"/>
+  <route id="r_E" edges="E2 :J0_E2"/>
+  <route id="r_W" edges="E3 :J0_E3"/>
+
+  <!-- ── Traffic Flows ─────────────────────────────────────────────── -->
+
+  <!-- North approach – moderate traffic (600 veh/h ≈ 1 every 6 s) -->
+  <flow id="f_car_N"   type="car"        route="r_N" begin="0"   end="3600" vehsPerHour="400" departLane="0" departSpeed="random"/>
+  <flow id="f_bus_N"   type="bus"        route="r_N" begin="0"   end="3600" vehsPerHour="60"  departLane="0" departSpeed="random"/>
+  <flow id="f_moto_N"  type="motorcycle" route="r_N" begin="0"   end="3600" vehsPerHour="80"  departLane="0" departSpeed="random"/>
+
+  <!-- South approach – high traffic (peak hour simulation) -->
+  <flow id="f_car_S"   type="car"        route="r_S" begin="0"   end="1800" vehsPerHour="800" departLane="0" departSpeed="random"/>
+  <flow id="f_truck_S" type="truck"      route="r_S" begin="0"   end="1800" vehsPerHour="100" departLane="0" departSpeed="random"/>
+  <flow id="f_car_S2"  type="car"        route="r_S" begin="1800" end="3600" vehsPerHour="300" departLane="0" departSpeed="random"/>
+
+  <!-- East approach – low traffic -->
+  <flow id="f_car_E"   type="car"        route="r_E" begin="0"   end="3600" vehsPerHour="200" departLane="0" departSpeed="random"/>
+  <flow id="f_moto_E"  type="motorcycle" route="r_E" begin="0"   end="3600" vehsPerHour="100" departLane="0" departSpeed="random"/>
+
+  <!-- West approach – mixed traffic -->
+  <flow id="f_car_W"   type="car"        route="r_W" begin="0"   end="3600" vehsPerHour="350" departLane="0" departSpeed="random"/>
+  <flow id="f_bus_W"   type="bus"        route="r_W" begin="0"   end="3600" vehsPerHour="80"  departLane="0" departSpeed="random"/>
+  <flow id="f_truck_W" type="truck"      route="r_W" begin="0"   end="3600" vehsPerHour="50"  departLane="0" departSpeed="random"/>
+
+  <!-- ── Ambulances (individual trips at specific simulation times) ── -->
+
+  <!-- Ambulance from North at t=120 s -->
+  <vehicle id="amb_N_1" type="ambulance" route="r_N" depart="120"
+           departSpeed="max" color="1,1,1"/>
+
+  <!-- Ambulance from South at t=450 s -->
+  <vehicle id="amb_S_1" type="ambulance" route="r_S" depart="450"
+           departSpeed="max" color="1,1,1"/>
+
+  <!-- Two ambulances from different directions (stress test) at t=900 s -->
+  <vehicle id="amb_E_1" type="ambulance" route="r_E" depart="900"
+           departSpeed="max" color="1,1,1"/>
+  <vehicle id="amb_W_1" type="ambulance" route="r_W" depart="905"
+           departSpeed="max" color="1,1,1"/>
+
+  <!-- Late ambulance at t=2700 s -->
+  <vehicle id="amb_N_2" type="ambulance" route="r_N" depart="2700"
+           departSpeed="max" color="1,1,1"/>
+
+</routes>
